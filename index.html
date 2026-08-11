@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>认知训练 · 专注力 / 反应速度 / 记忆力 / 瞄准训练</title>
+<style>
+  :root{
+    --bg:#0f1226; --panel:#191d3a; --panel2:#21264d; --line:#2e3466;
+    --txt:#e8ebff; --sub:#9aa3d6; --accent:#5b8cff; --accent2:#36d1b0;
+    --warn:#ff6b6b; --ok:#3ddc97; --gold:#ffd166;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%,#1b2050,#0f1226 60%);
+    color:var(--txt); min-height:100vh; padding:24px 16px 60px;
+  }
+  .wrap{max-width:860px; margin:0 auto;}
+  h1{font-size:24px; margin:0 0 4px; letter-spacing:1px;}
+  .sub{color:var(--sub); font-size:13px; margin-bottom:18px;}
+  .tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;}
+  .tab{
+    flex:1 1 140px; padding:12px 10px; text-align:center; cursor:pointer;
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    color:var(--sub); font-size:14px; transition:.18s; user-select:none;
+  }
+  .tab:hover{border-color:var(--accent); color:var(--txt);}
+  .tab.active{background:linear-gradient(135deg,#2b3a8a,#36d1b0); color:#fff; border-color:transparent; font-weight:600;}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px; min-height:300px;}
+  .view{display:none;}
+  .view.active{display:block;}
+  .hint{color:var(--sub); font-size:13px; line-height:1.7; margin-bottom:16px;}
+  button.btn{
+    background:linear-gradient(135deg,#5b8cff,#36d1b0); color:#fff; border:none;
+    padding:11px 20px; border-radius:10px; font-size:15px; cursor:pointer; font-weight:600;
+    transition:.15s;
+  }
+  button.btn:hover{filter:brightness(1.08);}
+  button.btn:disabled{opacity:.45; cursor:not-allowed;}
+  button.ghost{background:transparent; border:1px solid var(--line); color:var(--sub);}
+  button.ghost:hover{border-color:var(--accent); color:var(--txt);}
+  .stat{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .stat .box{flex:1 1 120px; background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:12px 14px;}
+  .stat .box .k{font-size:12px; color:var(--sub);}
+  .stat .box .v{font-size:22px; font-weight:700; margin-top:4px;}
+  .big{font-size:42px; font-weight:800; text-align:center; margin:10px 0;}
+  /* reaction */
+  #rtZone{height:220px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+    font-size:22px; font-weight:700; cursor:pointer; user-select:none; transition:background .05s; border:1px solid var(--line);}
+  .rt-idle{background:#3a2150; color:#ffb3d9;}
+  .rt-wait{background:#7a1f2b; color:#ffd0d0;}
+  .rt-go{background:#1f7a3a; color:#d6ffd9;}
+  /* focus */
+  #focusGrid{display:grid; gap:8px; margin:14px auto; max-width:420px;}
+  .fcell{aspect-ratio:1; border-radius:10px; cursor:pointer; transition:transform .08s;}
+  .fcell:active{transform:scale(.94);}
+  /* memory */
+  #simon{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; max-width:320px; margin:16px auto;}
+  .pad{border-radius:16px; height:130px; cursor:pointer; opacity:.55; transition:opacity .12s, transform .08s; border:1px solid rgba(255,255,255,.1);}
+  .pad.on{opacity:1; transform:scale(.97);}
+  .pad:active{transform:scale(.95);}
+  .p0{background:#ff5d73;} .p1{background:#ffd166;} .p2{background:#36d1b0;} .p3{background:#5b8cff;}
+  /* aim */
+  #aimArea{position:relative; height:380px; max-width:640px; margin:14px auto; border-radius:14px;
+    background:repeating-linear-gradient(45deg,#161a36,#161a36 14px,#1a1f42 14px,#1a1f42 28px);
+    border:1px solid var(--line); overflow:hidden; cursor:crosshair; user-select:none;}
+  #aimTarget{position:absolute; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, #ff4d6d 0 28%, #ffd166 28% 55%, #5b8cff 55% 100%);
+    box-shadow:0 0 14px rgba(0,0,0,.5); transition:box-shadow .08s;}
+  #aimTarget.hit{box-shadow:0 0 0 7px rgba(255,107,107,.55),0 0 26px rgba(255,107,107,.95);}
+  #aimFlash{position:absolute; border-radius:50%; pointer-events:none; border:3px solid #ff6b6b;
+    transform:translate(-50%,-50%); opacity:0; width:20px; height:20px;}
+  @keyframes aimRing{0%{opacity:.9; width:20px; height:20px;} 100%{opacity:0; width:130px; height:130px;}}
+  #aimFlash.go{animation:aimRing .5s ease-out;}
+  #aimMsg{position:absolute; top:10px; left:50%; transform:translateX(-50%); font-size:14px;
+    background:rgba(0,0,0,.5); padding:6px 12px; border-radius:20px; color:#fff; pointer-events:none;}
+  .records{margin-top:22px;}
+  .records h3{font-size:16px; margin:0 0 10px; display:flex; justify-content:space-between; align-items:center;}
+  .rec-list{list-style:none; padding:0; margin:0; max-height:240px; overflow:auto;}
+  .rec-list li{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:8px; font-size:13px; display:flex; justify-content:space-between; gap:10px;}
+  .rec-list li .t{color:var(--sub); font-size:11px;}
+  .badge{font-size:11px; padding:2px 8px; border-radius:20px; background:var(--panel); color:var(--sub);}
+  .empty{color:var(--sub); font-size:13px; text-align:center; padding:20px;}
+  .feedback{text-align:center; font-size:15px; min-height:24px; margin-top:10px;}
+  .ok{color:var(--ok);} .bad{color:var(--warn);}
+  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧠 认知训练小测</h1>
+  <div class="sub">反应速度 · 专注力 · 记忆力 · 瞄准训练　|　成绩自动保存在本机</div>
+
+  <div class="tabs">
+    <div class="tab active" data-v="rt">⚡ 反应速度</div>
+    <div class="tab" data-v="focus">🎯 专注力</div>
+    <div class="tab" data-v="mem">🧩 记忆力</div>
+    <div class="tab" data-v="aim">🎯 瞄准训练</div>
+  </div>
+
+  <!-- 反应速度 -->
+  <div class="card view active" id="v-rt">
+    <div class="hint">屏幕变<b>绿色</b>时立刻点击。抢拍（绿前点击）会作废本轮。共 5 轮，结束后显示平均与最佳反应。</div>
+    <div id="rtZone" class="rt-idle">点击开始</div>
+    <div class="stat">
+      <div class="box"><div class="k">本轮</div><div class="v" id="rtCur">—</div></div>
+      <div class="box"><div class="k">平均</div><div class="v" id="rtAvg">—</div></div>
+      <div class="box"><div class="k">最佳</div><div class="v" id="rtBest">—</div></div>
+      <div class="box"><div class="k">进度</div><div class="v" id="rtProg">0/5</div></div>
+    </div>
+    <div class="feedback" id="rtFb"></div>
+    <div class="row"><button class="btn ghost" id="rtReset">重置</button></div>
+  </div>
+
+  <!-- 专注力 -->
+  <div class="card view" id="v-focus">
+    <div class="hint">每轮画面里有一格颜色<b>略不同</b>，尽快点中它。共 8 轮，统计正确数、误点与总耗时，考验持续注意。</div>
+    <div id="focusGrid"></div>
+    <div class="stat">
+      <div class="box"><div class="k">正确</div><div class="v" id="fOk">0</div></div>
+      <div class="box"><div class="k">误点</div><div class="v" id="fErr">0</div></div>
+      <div class="box"><div class="k">剩余</div><div class="v" id="fLeft">8</div></div>
+      <div class="box"><div class="k">用时</div><div class="v" id="fTime">0.0s</div></div>
+    </div>
+    <div class="feedback" id="fFb"></div>
+    <div class="row"><button class="btn" id="fStart">开始专注测试</button></div>
+  </div>
+
+  <!-- 记忆力 -->
+  <div class="card view" id="v-mem">
+    <div class="hint">记住亮起方块的顺序并原样点回。每过一关序列 +1，看你能记到第几关。</div>
+    <div id="simon">
+      <div class="pad p0" data-i="0"></div>
+      <div class="pad p1" data-i="1"></div>
+      <div class="pad p2" data-i="2"></div>
+      <div class="pad p3" data-i="3"></div>
+    </div>
+    <div class="stat">
+      <div class="box"><div class="k">当前关卡</div><div class="v" id="mLevel">0</div></div>
+      <div class="box"><div class="k">最高纪录</div><div class="v" id="mBest">0</div></div>
+    </div>
+    <div class="feedback" id="mFb">点击「开始」播放序列</div>
+    <div class="row"><button class="btn" id="mStart">开始</button></div>
+  </div>
+
+  <!-- 瞄准训练 -->
+  <div class="card view" id="v-aim">
+    <div class="hint">靶子会<b>持续移动</b>。点击命中：<b style="color:#ff6b6b">红心 +3 分</b>、<b style="color:#ffd166">黄圈 +2 分</b>、<b style="color:#5b8cff">蓝圈 +1 分</b>；<b>仅脱靶扣 1 次机会，命中靶子不扣机会</b>。机会用完即结算并记录总分。红心命中带高亮+音效，未命中带音效。</div>
+    <div class="row" style="margin-bottom:12px;">
+      <label style="color:var(--sub);font-size:13px;">机会次数：</label>
+      <input id="aimChancesInput" type="number" min="1" max="20" value="3" style="width:64px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-size:14px;">
+      <span style="color:var(--sub);font-size:12px;">（1–20，可调）</span>
+    </div>
+    <div class="row" style="margin-bottom:12px;">
+      <label style="color:var(--sub);font-size:13px;">靶心速度：</label>
+      <input id="aimSpeed" type="range" min="0.4" max="5" step="0.1" value="1.5" style="width:170px;">
+      <span id="aimSpeedVal" style="color:var(--sub);font-size:12px;min-width:54px;">1.5×</span>
+    </div>
+    <div id="aimArea">
+      <div id="aimTarget"></div>
+      <div id="aimFlash"></div>
+      <div id="aimMsg">点击「开始训练」</div>
+    </div>
+    <div class="stat">
+      <div class="box"><div class="k">剩余机会</div><div class="v" id="aimLeft">3</div></div>
+      <div class="box"><div class="k">总分</div><div class="v" id="aimScore">0</div></div>
+      <div class="box"><div class="k">红/黄/蓝</div><div class="v" id="aimBreak" style="font-size:15px;">0/0/0</div></div>
+    </div>
+    <div class="feedback" id="aimFb"></div>
+    <div class="row"><button class="btn" id="aimStart">开始训练</button></div>
+  </div>
+
+  <!-- 记录 -->
+  <div class="records">
+    <h3>📋 测试记录 <button class="btn ghost" id="recClear" style="padding:6px 12px;font-size:12px;">清空</button></h3>
+    <ul class="rec-list" id="recList"><li class="empty">暂无记录</li></ul>
+  </div>
+</div>
+
+<script>
+/* ---------- 通用：标签切换 ---------- */
+const tabs=document.querySelectorAll('.tab');
+const views=document.querySelectorAll('.view');
+tabs.forEach(t=>t.onclick=()=>{
+  tabs.forEach(x=>x.classList.remove('active'));
+  views.forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  document.getElementById('v-'+t.dataset.v).classList.add('active');
+});
+
+/* ---------- 记录存储 ---------- */
+const LS='brainTestRecords';
+function loadRec(){try{return JSON.parse(localStorage.getItem(LS))||[]}catch(e){return[]}}
+function saveRec(list){localStorage.setItem(LS,JSON.stringify(list))}
+function addRec(type,result){
+  const list=loadRec();
+  list.unshift({type,result,time:new Date().toLocaleString('zh-CN',{hour12:false})});
+  if(list.length>50)list.length=50;
+  saveRec(list); renderRec();
+}
+function renderRec(){
+  const list=loadRec(), ul=document.getElementById('recList');
+  if(!list.length){ul.innerHTML='<li class="empty">暂无记录</li>';return;}
+  ul.innerHTML=list.map(r=>`<li><span>${r.type}：<b>${r.result}</b></span><span class="t">${r.time}</span></li>`).join('');
+}
+document.getElementById('recClear').onclick=()=>{if(confirm('确定清空全部记录？')){saveRec([]);renderRec();}};
+renderRec();
+
+/* ================= 反应速度 ================= */
+const rtZone=document.getElementById('rtZone');
+let rtState='idle', rtStart=0, rtTimes=[], rtTimer=null;
+function rtSet(cls,txt){rtZone.className=cls; rtZone.textContent=txt;}
+function rtNewRound(){
+  if(rtTimes.length>=5){ // 结束
+    const avg=(rtTimes.reduce((a,b)=>a+b,0)/rtTimes.length);
+    const best=Math.min(...rtTimes);
+    document.getElementById('rtAvg').textContent=avg.toFixed(0)+'ms';
+    document.getElementById('rtBest').textContent=best.toFixed(0)+'ms';
+    rtSet('rt-idle','完成 ✅ 平均 '+avg.toFixed(0)+'ms');
+    document.getElementById('rtFb').innerHTML='<span class="ok">测试完成！平均反应 '+avg.toFixed(0)+'ms，最佳 '+best.toFixed(0)+'ms</span>';
+    addRec('反应速度','平均 '+avg.toFixed(0)+'ms / 最佳 '+best.toFixed(0)+'ms');
+    rtState='done'; return;
+  }
+  rtSet('rt-wait','等待绿色…');
+  rtState='wait';
+  const delay=1200+Math.random()*2200;
+  rtTimer=setTimeout(()=>{
+    rtSet('rt-go','点击！'); rtStart=performance.now(); rtState='go';
+  },delay);
+}
+rtZone.onclick=()=>{
+  if(rtState==='idle'||rtState==='done'){rtTimes=[]; document.getElementById('rtAvg').textContent='—'; document.getElementById('rtBest').textContent='—'; document.getElementById('rtFb').textContent=''; rtNewRound(); return;}
+  if(rtState==='wait'){ // 抢拍
+    clearTimeout(rtTimer);
+    document.getElementById('rtFb').innerHTML='<span class="bad">抢拍了！本轮作废，重来</span>';
+    rtState='idle'; setTimeout(rtNewRound,700); return;
+  }
+  if(rtState==='go'){
+    const ms=performance.now()-rtStart;
+    rtTimes.push(ms);
+    document.getElementById('rtCur').textContent=ms.toFixed(0)+'ms';
+    document.getElementById('rtProg').textContent=rtTimes.length+'/5';
+    rtState='idle'; rtSet('rt-idle','本轮 '+ms.toFixed(0)+'ms');
+    setTimeout(rtNewRound,600);
+  }
+};
+document.getElementById('rtReset').onclick=()=>{clearTimeout(rtTimer); rtTimes=[]; rtState='idle'; rtSet('rt-idle','点击开始'); document.getElementById('rtCur').textContent='—'; document.getElementById('rtAvg').textContent='—'; document.getElementById('rtBest').textContent='—'; document.getElementById('rtProg').textContent='0/5'; document.getElementById('rtFb').textContent='';};
+
+/* ================= 专注力（找不同） ================= */
+const fGrid=document.getElementById('focusGrid');
+let fRunning=false,fOk=0,fErr=0,fRounds=8,fLeft=8,fT0=0,fOddIdx=-1;
+function fBaseColor(){return [60,70,140];}
+function fOddColor(){return [110,130,230];}
+function fRender(){
+  const n=16; fGrid.style.gridTemplateColumns='repeat(4,1fr)';
+  fGrid.innerHTML='';
+  fOddIdx=Math.floor(Math.random()*n);
+  for(let i=0;i<n;i++){
+    const c=document.createElement('div'); c.className='fcell';
+    const col=i===fOddIdx?fOddColor():fBaseColor();
+    c.style.background=`rgb(${col[0]},${col[1]},${col[2]})`;
+    c.onclick=()=>fClick(i);
+    fGrid.appendChild(c);
+  }
+}
+function fClick(i){
+  if(!fRunning)return;
+  if(i===fOddIdx){
+    fOk++; fLeft--; document.getElementById('fOk').textContent=fOk; document.getElementById('fLeft').textContent=fLeft;
+    document.getElementById('fFb').innerHTML='<span class="ok">命中 ✅</span>';
+    if(fLeft<=0){fEnd();return;}
+    fRender();
+  }else{
+    fErr++; document.getElementById('fErr').textContent=fErr;
+    document.getElementById('fFb').innerHTML='<span class="bad">点错了，继续找</span>';
+  }
+}
+function fEnd(){
+  fRunning=false;
+  const secs=((performance.now()-fT0)/1000).toFixed(1);
+  document.getElementById('fTime').textContent=secs+'s';
+  document.getElementById('fFb').innerHTML=`<span class="ok">完成！正确 ${fOk}/8，误点 ${fErr}，用时 ${secs}s</span>`;
+  document.getElementById('fStart').textContent='再来一次';
+  addRec('专注力',`正确 ${fOk}/8，误点 ${fErr}，用时 ${secs}s`);
+}
+document.getElementById('fStart').onclick=()=>{
+  fRunning=true; fOk=0; fErr=0; fLeft=8; fT0=performance.now();
+  document.getElementById('fOk').textContent='0'; document.getElementById('fErr').textContent='0'; document.getElementById('fLeft').textContent='8'; document.getElementById('fTime').textContent='0.0s'; document.getElementById('fFb').textContent='';
+  fRender();
+};
+
+/* ================= 记忆力（Simon） ================= */
+const pads=document.querySelectorAll('.pad');
+let mSeq=[], mInput=0, mLevel=0, mBest=0, mPlaying=false, mAccept=false;
+function mFlash(i){
+  return new Promise(res=>{
+    pads[i].classList.add('on');
+    setTimeout(()=>{pads[i].classList.remove('on'); setTimeout(res,180);},480);
+  });
+}
+async function mPlay(){
+  mAccept=false; document.getElementById('mFb').textContent='看清楚顺序…';
+  await new Promise(r=>setTimeout(r,500));
+  for(const i of mSeq){await mFlash(i);}
+  mAccept=true; mInput=0; document.getElementById('mFb').textContent='该你了，按相同顺序点';
+}
+function mStartGame(){
+  mSeq=[]; mLevel=0; mAccept=false; mPlaying=true;
+  document.getElementById('mStart').textContent='进行中…'; document.getElementById('mStart').disabled=true;
+  mNextLevel();
+}
+function mNextLevel(){
+  mLevel++; mSeq.push(Math.floor(Math.random()*4));
+  document.getElementById('mLevel').textContent=mLevel;
+  mPlay();
+}
+pads.forEach(p=>p.onclick=async()=>{
+  if(!mAccept)return;
+  const i=+p.dataset.i;
+  p.classList.add('on'); setTimeout(()=>p.classList.remove('on'),200);
+  if(mSeq[mInput]===i){
+    mInput++;
+    if(mInput===mSeq.length){
+      mAccept=false;
+      if(mLevel>mBest){mBest=mLevel; document.getElementById('mBest').textContent=mBest;}
+      document.getElementById('mFb').textContent='✅ 正确，进入下一关';
+      setTimeout(mNextLevel,700);
+    }
+  }else{
+    mAccept=false; mPlaying=false;
+    document.getElementById('mFb').innerHTML=`<span class="bad">❌ 记错了，止步第 ${mLevel} 关</span>`;
+    document.getElementById('mStart').textContent='重新开始'; document.getElementById('mStart').disabled=false;
+    addRec('记忆力','到达第 '+mLevel+' 关');
+  }
+});
+document.getElementById('mStart').onclick=mStartGame;
+
+/* ================= 瞄准训练 ================= */
+const aimArea=document.getElementById('aimArea');
+const aimTarget=document.getElementById('aimTarget');
+const aimFlash=document.getElementById('aimFlash');
+const aimMsg=document.getElementById('aimMsg');
+const OUTER=38, RED_R=Math.round(38*0.28), YEL_R=Math.round(38*0.55); // 像素半径，对齐渐变分区
+let aimX,aimY,aimHeading,aimSpeedMag,aimChances,aimScore,aimRed,aimYellow,aimBlue,aimSpeed=1.5;
+let aimRunning=false,aimRAF=null,aimFreeze=0;
+let audioCtx=null;
+function ensureAudio(){ try{ if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();} if(audioCtx.state==='suspended')audioCtx.resume(); }catch(e){audioCtx=null;} }
+function beep(freq,dur,type,vol){
+  if(!audioCtx)return;
+  const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+  o.type=type||'sine'; o.frequency.value=freq;
+  const t=audioCtx.currentTime;
+  g.gain.setValueAtTime(vol||0.2,t);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.stop(t+dur);
+}
+function sndHitRed(){ beep(880,0.12,'triangle',0.25); setTimeout(()=>beep(1320,0.14,'triangle',0.22),90); }
+function sndHitSoft(){ beep(620,0.12,'sine',0.18); }
+function sndMiss(){ beep(150,0.22,'sawtooth',0.22); }
+function aimPlace(){
+  const w=aimArea.clientWidth, h=aimArea.clientHeight;
+  aimX=OUTER+Math.random()*(w-2*OUTER);
+  aimY=OUTER+Math.random()*(h-2*OUTER);
+  aimHeading=Math.random()*Math.PI*2;            // 初始随机朝向
+  aimSpeedMag=aimSpeed*(1.4+Math.random()*0.5);  // 由速度滑块控制（像素/帧）
+}
+function aimDraw(){
+  aimTarget.style.width=aimTarget.style.height=(OUTER*2)+'px';
+  aimTarget.style.left=(aimX-OUTER)+'px';
+  aimTarget.style.top=(aimY-OUTER)+'px';
+}
+function aimLoop(){
+  if(!aimRunning)return;
+  const w=aimArea.clientWidth, h=aimArea.clientHeight;
+  if(aimFreeze>0){aimFreeze--;}
+  else{
+    aimHeading+=(Math.random()-0.5)*0.12;        // 每帧轻微扰动朝向 → 轨迹不重复
+    aimX+=Math.cos(aimHeading)*aimSpeedMag;
+    aimY+=Math.sin(aimHeading)*aimSpeedMag;
+    if(aimX<OUTER){aimX=OUTER; aimHeading=Math.PI-aimHeading;}
+    if(aimX>w-OUTER){aimX=w-OUTER; aimHeading=Math.PI-aimHeading;}
+    if(aimY<OUTER){aimY=OUTER; aimHeading=-aimHeading;}
+    if(aimY>h-OUTER){aimY=h-OUTER; aimHeading=-aimHeading;}
+  }
+  aimDraw();
+  aimRAF=requestAnimationFrame(aimLoop);
+}
+function doFlash(){ // 红圈命中高亮环
+  aimFlash.style.left=aimX+'px'; aimFlash.style.top=aimY+'px';
+  aimFlash.classList.remove('go'); void aimFlash.offsetWidth; aimFlash.classList.add('go');
+}
+aimArea.onclick=(e)=>{
+  if(!aimRunning)return;
+  const rect=aimArea.getBoundingClientRect();
+  const cx=e.clientX-rect.left, cy=e.clientY-rect.top;
+  const dist=Math.hypot(cx-aimX, cy-aimY);
+  let pts=0, reason='', color='#fff';
+  if(dist<=RED_R){pts=3; aimRed++; reason='红心 +3'; color='#ff6b6b'; doFlash(); aimTarget.classList.add('hit'); setTimeout(()=>aimTarget.classList.remove('hit'),350); sndHitRed();}
+  else if(dist<=YEL_R){pts=2; aimYellow++; reason='黄圈 +2'; color='#ffd166'; sndHitSoft();}
+  else if(dist<=OUTER){pts=1; aimBlue++; reason='蓝圈 +1'; color='#5b8cff'; sndHitSoft();}
+  else{aimChances--; reason='脱靶（失败）'; color='#ff6b6b'; sndMiss();}
+  if(pts>0)aimScore+=pts;
+  document.getElementById('aimLeft').textContent=aimChances;
+  document.getElementById('aimScore').textContent=aimScore;
+  document.getElementById('aimBreak').textContent=aimRed+'/'+aimYellow+'/'+aimBlue;
+  aimMsg.textContent=(pts>0?'✅ ':'❌ ')+reason;
+  aimMsg.style.color=color;
+  aimFreeze=18;
+  if(aimChances<=0){aimEnd();}
+};
+function aimEnd(){
+  aimRunning=false; cancelAnimationFrame(aimRAF);
+  aimMsg.textContent='结算：机会用完';
+  const fb=document.getElementById('aimFb');
+  fb.innerHTML=`<span class="bad">训练结束 —— 机会用完，总分 ${aimScore} 分（红${aimRed}/黄${aimYellow}/蓝${aimBlue}）</span>`;
+  document.getElementById('aimStart').textContent='再来一次';
+  addRec('瞄准训练','总分 '+aimScore+' 分（红'+aimRed+'/黄'+aimYellow+'/蓝'+aimBlue+'）');
+}
+document.getElementById('aimSpeed').addEventListener('input',e=>{document.getElementById('aimSpeedVal').textContent=parseFloat(e.target.value).toFixed(1)+'×';});
+document.getElementById('aimStart').onclick=()=>{
+  ensureAudio();
+  let c=parseInt(document.getElementById('aimChancesInput').value,10);
+  if(isNaN(c)||c<1)c=1; if(c>20)c=20;
+  document.getElementById('aimChancesInput').value=c;
+  let sp=parseFloat(document.getElementById('aimSpeed').value);
+  if(isNaN(sp)||sp<0.4)sp=0.4; if(sp>5)sp=5;
+  document.getElementById('aimSpeed').value=sp;
+  aimSpeed=sp;
+  aimChances=c; aimScore=0; aimRed=0; aimYellow=0; aimBlue=0;
+  document.getElementById('aimLeft').textContent=c;
+  document.getElementById('aimScore').textContent='0';
+  document.getElementById('aimBreak').textContent='0/0/0';
+  document.getElementById('aimFb').textContent='';
+  aimMsg.textContent='追踪靶心，点击射击！'; aimMsg.style.color='#fff';
+  document.getElementById('aimStart').textContent='训练进行中…'; document.getElementById('aimStart').disabled=true;
+  aimRunning=true; aimPlace(); aimDraw(); aimLoop();
+  setTimeout(()=>{document.getElementById('aimStart').disabled=false; document.getElementById('aimStart').textContent='重新开始';},300);
+};
+</script>
+</body>
+</html>
